@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مهامي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Tokens ── */
+    :root {
+      --bg:        #0f0f1a;
+      --surface:   #181828;
+      --card:      #1e1e32;
+      --card-hover:#252540;
+      --accent:    #7c6fff;
+      --accent2:   #ff6fa8;
+      --accent3:   #00d4aa;
+      --text:      #e8e8f0;
+      --muted:     #8888aa;
+      --border:    #2a2a45;
+      --done-bg:   #151524;
+      --radius:    16px;
+      --radius-sm: 10px;
+      --shadow:    0 8px 32px rgba(0,0,0,0.4);
+      --glow:      0 0 24px rgba(124,111,255,0.25);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 16px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── Background orbs ── */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.12;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 500px; height: 500px;
+      background: var(--accent);
+      top: -100px; right: -100px;
+    }
+    body::after {
+      width: 400px; height: 400px;
+      background: var(--accent2);
+      bottom: -80px; left: -80px;
+    }
+
+    /* ── Layout ── */
+    .app {
+      width: 100%;
+      max-width: 600px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .logo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .logo-pill span { font-size: 16px; }
+    h1 {
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* ── Stats bar ── */
+    .stats {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--glow);
+    }
+    .stat-num {
+      font-size: 1.8rem;
+      font-weight: 900;
+      display: block;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .stat-card:nth-child(1) .stat-num { color: var(--accent); }
+    .stat-card:nth-child(2) .stat-num { color: var(--accent3); }
+    .stat-card:nth-child(3) .stat-num { color: var(--accent2); }
+
+    /* ── Input area ── */
+    .input-area {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    input[type="text"] {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124,111,255,0.15);
+    }
+    input[type="text"]::placeholder { color: var(--muted); }
+
+    .add-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 22px;
+      color: #fff;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      white-space: nowrap;
+    }
+    .add-btn:hover { opacity: 0.88; transform: scale(1.03); }
+    .add-btn:active { transform: scale(0.97); }
+
+    /* Category pills */
+    .cats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cat-pill {
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      transition: all 0.18s;
+      user-select: none;
+    }
+    .cat-pill.active, .cat-pill:hover {
+      color: #fff;
+      border-color: transparent;
+    }
+    .cat-pill[data-cat="عمل"].active   { background: var(--accent); }
+    .cat-pill[data-cat="شخصي"].active  { background: var(--accent2); }
+    .cat-pill[data-cat="تسوق"].active  { background: var(--accent3); }
+    .cat-pill[data-cat="أخرى"].active  { background: #f59e0b; }
+
+    /* ── Filters ── */
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .filter-btn {
+      flex: 1;
+      padding: 9px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      color: var(--muted);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ── Todo list ── */
+    .todo-list { display: flex; flex-direction: column; gap: 12px; }
+
+    /* ── Todo card ── */
+    .todo-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s, border-color 0.2s;
+      animation: slideIn 0.3s ease both;
+      position: relative;
+      overflow: hidden;
+    }
+    .todo-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background: linear-gradient(120deg, rgba(124,111,255,0.06), rgba(255,111,168,0.06));
+      transition: opacity 0.2s;
+    }
+    .todo-card:hover { transform: translateY(-3px); box-shadow: var(--glow); border-color: var(--accent); }
+    .todo-card:hover::before { opacity: 1; }
+    .todo-card.done { background: var(--done-bg); opacity: 0.65; transform: none !important; }
+
+    /* Color stripe on right (RTL = right side) */
+    .todo-card::after {
+      content: '';
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 4px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      background: var(--accent);
+      opacity: 0.6;
+    }
+    .todo-card[data-cat="عمل"]::after   { background: var(--accent); }
+    .todo-card[data-cat="شخصي"]::after  { background: var(--accent2); }
+    .todo-card[data-cat="تسوق"]::after  { background: var(--accent3); }
+    .todo-card[data-cat="أخرى"]::after  { background: #f59e0b; }
+
+    /* Checkbox */
+    .check {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      font-size: 14px;
+    }
+    .todo-card.done .check {
+      background: var(--accent3);
+      border-color: var(--accent3);
+    }
+
+    /* Text */
+    .todo-text { flex: 1; }
+    .todo-title {
+      font-size: 15px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .todo-card.done .todo-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .todo-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .cat-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .cat-badge[data-cat="عمل"]   { background: rgba(124,111,255,0.15); color: var(--accent); }
+    .cat-badge[data-cat="شخصي"]  { background: rgba(255,111,168,0.15); color: var(--accent2); }
+    .cat-badge[data-cat="تسوق"]  { background: rgba(0,212,170,0.15);   color: var(--accent3); }
+    .cat-badge[data-cat="أخرى"]  { background: rgba(245,158,11,0.15);  color: #f59e0b; }
+
+    .todo-time { font-size: 11px; color: var(--muted); }
+
+    /* Delete btn */
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 18px;
+      padding: 4px;
+      border-radius: 8px;
+      transition: color 0.2s, background 0.2s;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .del-btn:hover { color: var(--accent2); background: rgba(255,111,168,0.1); }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+    .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty p { font-size: 15px; }
+
+    /* Progress bar */
+    .progress-wrap {
+      margin-bottom: 20px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .progress-bar-bg {
+      background: var(--card);
+      border-radius: 999px;
+      height: 6px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width 0.4s ease;
+    }
+
+    /* ── Animations ── */
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .removing {
+      animation: fadeOut 0.25s ease forwards;
+    }
+    @keyframes fadeOut {
+      to { opacity: 0; transform: translateX(30px); }
+    }
+
+    @media (max-width: 480px) {
+      .stats { gap: 8px; }
+      .stat-card { padding: 10px; }
+      .stat-num { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header>
+    <div class="logo-pill"><span>✦</span> مدير المهام</div>
+    <h1>مهامي اليوم</h1>
+    <p class="subtitle">نظّم يومك، أنجز أكثر</p>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card">
+      <span class="stat-num" id="totalCount">0</span>
+      <div class="stat-label">إجمالي المهام</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num" id="doneCount">0</span>
+      <div class="stat-label">مكتملة</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num" id="pendingCount">0</span>
+      <div class="stat-label">متبقية</div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>التقدم</span>
+      <span id="progressLabel">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div class="input-area">
+    <div class="input-row">
+      <input type="text" id="taskInput" placeholder="اكتب مهمة جديدة..." />
+      <button class="add-btn" onclick="addTask()">+ أضف</button>
+    </div>
+    <div class="cats">
+      <div class="cat-pill active" data-cat="عمل" onclick="selectCat(this)">💼 عمل</div>
+      <div class="cat-pill" data-cat="شخصي" onclick="selectCat(this)">👤 شخصي</div>
+      <div class="cat-pill" data-cat="تسوق" onclick="selectCat(this)">🛒 تسوق</div>
+      <div class="cat-pill" data-cat="أخرى" onclick="selectCat(this)">✨ أخرى</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all" onclick="setFilter(this)">الكل</button>
+    <button class="filter-btn" data-filter="pending" onclick="setFilter(this)">متبقية</button>
+    <button class="filter-btn" data-filter="done" onclick="setFilter(this)">مكتملة</button>
+  </div>
+
+  <!-- List -->
+  <div class="todo-list" id="todoList"></div>
+
+</div>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+  let selectedCat = 'عمل';
+  let currentFilter = 'all';
+
+  function selectCat(el) {
+    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    selectedCat = el.dataset.cat;
+  }
+
+  function setFilter(el) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    currentFilter = el.dataset.filter;
+    render();
+  }
+
+  function addTask() {
+    const input = document.getElementById('taskInput');
+    const title = input.value.trim();
+    if (!title) { input.focus(); return; }
+
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
+
+    tasks.unshift({ id: Date.now(), title, cat: selectedCat, done: false, time: timeStr });
+    save(); render();
+    input.value = '';
+    input.focus();
+  }
+
+  function toggleTask(id) {
+    const t = tasks.find(t => t.id === id);
+    if (t) { t.done = !t.done; save(); render(); }
+  }
+
+  function deleteTask(id) {
+    const card = document.querySelector(`[data-id="${id}"]`);
+    if (card) {
+      card.classList.add('removing');
+      setTimeout(() => {
+        tasks = tasks.filter(t => t.id !== id);
+        save(); render();
+      }, 240);
+    }
+  }
+
+  function save() {
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+  }
+
+  function render() {
+    const list = document.getElementById('todoList');
+    let filtered = tasks;
+    if (currentFilter === 'done')    filtered = tasks.filter(t => t.done);
+    if (currentFilter === 'pending') filtered = tasks.filter(t => !t.done);
+
+    if (filtered.length === 0) {
+      list.innerHTML = `
+        <div class="empty">
+          <div class="empty-icon">🎯</div>
+          <p>${currentFilter === 'done' ? 'لا توجد مهام مكتملة بعد' : currentFilter === 'pending' ? 'أحسنت! أنجزت كل مهامك' : 'أضف مهمتك الأولى!'}</p>
+        </div>`;
+    } else {
+      list.innerHTML = filtered.map(t => `
+        <div class="todo-card ${t.done ? 'done' : ''}" data-id="${t.id}" data-cat="${t.cat}" onclick="toggleTask(${t.id})">
+          <div class="check">${t.done ? '✓' : ''}</div>
+          <div class="todo-text">
+            <div class="todo-title">${escHtml(t.title)}</div>
+            <div class="todo-meta">
+              <span class="cat-badge" data-cat="${t.cat}">${t.cat}</span>
+              <span class="todo-time">${t.time}</span>
+            </div>
+          </div>
+          <button class="del-btn" onclick="event.stopPropagation(); deleteTask(${t.id})" title="حذف">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // Stats
+    const total = tasks.length;
+    const done  = tasks.filter(t => t.done).length;
+    const pct   = total ? Math.round(done / total * 100) : 0;
+    document.getElementById('totalCount').textContent   = total;
+    document.getElementById('doneCount').textContent    = done;
+    document.getElementById('pendingCount').textContent = total - done;
+    document.getElementById('progressLabel').textContent = pct + '%';
+    document.getElementById('progressFill').style.width  = pct + '%';
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // Enter key
+  document.getElementById('taskInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addTask();
+  });
+
+  render();
+</script>
+</body>
+</html>
